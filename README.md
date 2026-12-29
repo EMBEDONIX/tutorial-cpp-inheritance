@@ -3,7 +3,7 @@
 # A small dungeon game, and inheritance in C++
 
 This is the code of our video series on inheritance in C++. We build a small turn-based dungeon game for the terminal: a warrior, a rogue, a
-mage and a goblin on a board of fifteen by fifteen cells. The game runs on a small engine that is ready-made and knows only two classes. We
+mage and two goblins on a board of fifteen by fifteen cells. The game runs on a small engine that is ready-made and knows only two classes. We
 write those two and everything that derives from them.
 
 ```text
@@ -12,14 +12,14 @@ DUNGEON  turn 1    Goal: reach the exit    Score: 0
 +------------------------------+   W Warrior  100 HP  (you)
 | . . . . . . . # . . . . . . .|   M Mage  70 HP
 | . . . . . . . # . . . . . . .|   G Goblin  30 HP
-| . . G . . . . # . . . . . . .|
-| . . . . . . . . . . . . . . .|   Game log
+| . . G . . . . # . . . . . . .|   G Goblin  30 HP
+| . . . . . . . . . . . . . . .|
+| . . . . . . . # . . . . . . .|   Game log
 | . . . . . . . # . . . . . . .|   The Warrior enters the dungeon.
-| . . . . . . . # . . . . . . .|
 | . . . . . . . # . . . . . . .|
 | # # # . # # # # # # # . # # #|
 | . . . . . . . # . . . . . . .|
-| . . . . . . . # . . . . . . .|
+| . . . . . . . # . . . . G . .|
 | . . . . . . . # . . . . . . .|
 | . . . . . . . # . . . . . . .|
 | . . W . . . . # . . . . M . .|
@@ -46,7 +46,8 @@ g++ -std=c++20 -Wall -Wextra -o dungeon main.cpp
 With MinGW on Windows the command is the same, and you start the game with `.\dungeon`.
 
 Pick a hero with its letter. The arrow keys move, Space attacks, and q quits. You win when you go out
-through the green door in the wall of the last room, and every enemy that you defeat on the way gives you points. The game is over when your hero has no health left. One of the
+through the green door in the wall of the last room, and every enemy that you defeat on the way gives you points. If you only run,
+the two in the last room will probably gang up on you. The game is over when your hero has no health left. One of the
 characters is good at hiding, so watch the log.
 
 ## The folders

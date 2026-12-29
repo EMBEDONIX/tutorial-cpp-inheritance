@@ -24,6 +24,7 @@ int main() {
     roster.push_back(std::make_unique<Rogue>());
     roster.push_back(std::make_unique<Mage>());
     roster.push_back(std::make_unique<Goblin>());
+    roster.push_back(std::make_unique<Goblin>());
 
     Game game(std::move(roster), std::move(scenery));
     game.run();

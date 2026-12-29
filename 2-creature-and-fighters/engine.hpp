@@ -219,8 +219,12 @@ private:
         std::string message;
         while (true) {
             std::cout << "\x1b[H\x1b[2J" << "DUNGEON\n\nChoose your hero:\n";
-            for (auto& c : roster_)
+            std::string shown;
+            for (auto& c : roster_) {
+                if (shown.find(c->symbol()) != std::string::npos) continue;   // every kind once
+                shown += c->symbol();
                 std::cout << "  " << c->symbol() << "  " << c->name() << (c->playable() ? "" : "  (not playable)") << "\n";
+            }
             std::cout << "\n" << message << "\n" << std::flush;
             int key = read_key();
             if (key == 'q' || key == EOF) return nullptr;
@@ -234,7 +238,7 @@ private:
     }
 
     bool setup(Creature* hero, std::string& problem) {
-        static const int spots[6][2] = {{12, 2}, {12, 12}, {2, 2}, {12, 5}, {12, 9}, {2, 5}};   // two per room, none in the hero's room
+        static const int spots[6][2] = {{12, 2}, {12, 12}, {2, 2}, {12, 9}, {12, 5}, {2, 5}};   // two per room, none in the hero's room
         int foes = static_cast<int>(roster_.size()) - 1;
         if (foes > 6) { problem = "This dungeon has room for 6 foes, the roster has " + std::to_string(foes) + "."; return false; }
         hero->place({2, 12});
