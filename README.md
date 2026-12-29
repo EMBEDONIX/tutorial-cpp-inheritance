@@ -19,10 +19,10 @@ DUNGEON  turn 1    Goal: reach the exit    Score: 0
 | . . . . . . . # . . . . . . .|
 | # # # . # # # # # # # . # # #|
 | . . . . . . . # . . . . . . .|
-| . . . . . . . # . . . . G . .|
 | . . . . . . . # . . . . . . .|
 | . . . . . . . # . . . . . . .|
-| . . W . . . . # . . . . M . .|
+| . . . . . . . # . . . . . . .|
+| . . W . . . . # . . . . M . G|
 | . . . . . . . # . . . . . . .|
 | . . . . . . . # . . . . . . .|
 +------------------------------+
@@ -45,10 +45,10 @@ g++ -std=c++20 -Wall -Wextra -o dungeon main.cpp
 
 With MinGW on Windows the command is the same, and you start the game with `.\dungeon`.
 
-Pick a hero with its letter. The arrow keys move, Space attacks, and q quits. You win when you go out
-through the green door in the wall of the last room, and every enemy that you defeat on the way gives you points. If you only run,
-the two in the last room will probably gang up on you. The game is over when your hero has no health left. One of the
-characters is good at hiding, so watch the log.
+Pick a hero with its letter. The arrow keys move, Space attacks, and q quits. You win when you go out through the green door in the wall of
+the last room, and every enemy that you defeat on the way gives you points. The dungeon is the same for every hero. You can walk around most
+of the enemies, but one goblin stands right in front of the door and doesn't leave it, and the mage next to him helps. The game is over when
+your hero has no health left. One of the characters is good at hiding, so watch the log.
 
 ## The folders
 

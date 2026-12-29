@@ -4,7 +4,7 @@
 //   GameObject (gameobject.hpp): name(), symbol(), position(), place(Position), move_by(dx, dy), blocks()
 //   Creature   (creature.hpp):   playable(), health(), alive(), take_damage(int), heal(int), stealth(),
 //                                range(), can_attack(), attack() (spends energy or mana, returns the damage), weapon(), rest()
-// Game(roster, scenery): the creatures that fight and the objects on the board. Game::level is the map.
+// Game(roster, scenery): the heroes to choose from and their enemies, and the objects on the board. Game::level is the map.
 //
 // How to play:
 //   pick a hero by its letter
@@ -12,7 +12,8 @@
 //   you win when your hero goes out through the green door, and every enemy you defeat on the way gives you points
 //
 // Enemies patrol their rooms until they see you, then they come after you. With stealth you get closer before that happens,
-// and an enemy with stealth stays hidden until you get close. You slowly heal while nobody is after you.
+// and an enemy with stealth stays hidden until you get close. An enemy in front of the exit guards it and never leaves.
+// You slowly heal while nobody is after you.
 //
 // There is no randomness, so the same keys always give the same game.
 //
@@ -140,7 +141,7 @@ private:
 
     struct Patrol {
         Creature* foe;
-        int x0, y0, direction, step;
+        int x0, y0, direction, step;   // direction 0: a guard, it stays
         int points;             // its health at the start
         bool alerted = false;   // saw the hero or got hit, stealth doesn't help anymore
         int search = 0;         // turns left
@@ -238,7 +239,8 @@ private:
     }
 
     bool setup(Creature* hero, std::string& problem) {
-        static const int spots[6][2] = {{12, 2}, {12, 12}, {2, 2}, {12, 9}, {12, 5}, {2, 5}};   // two per room, none in the hero's room
+        static const int spots[6][2] = {{12, 2}, {12, 12}, {2, 2}, {14, 12}, {12, 5}, {2, 5}};   // two per room, none in the hero's room
+        std::erase_if(roster_, [hero](auto& c) { return c->playable() && c.get() != hero; });   // the heroes nobody picked
         int foes = static_cast<int>(roster_.size()) - 1;
         if (foes > 6) { problem = "This dungeon has room for 6 foes, the roster has " + std::to_string(foes) + "."; return false; }
         hero->place({2, 12});
@@ -294,7 +296,8 @@ private:
 
     void add_patrol(Creature& c) {
         Position at = c.position();
-        patrols_.push_back({&c, at.x, at.y, at.x > size / 2 ? -1 : 1, 0, c.health()});
+        bool guard = std::abs(at.x - exit_.x) + std::abs(at.y - exit_.y) == 1;
+        patrols_.push_back({&c, at.x, at.y, guard ? 0 : at.x > size / 2 ? -1 : 1, 0, c.health()});
         patrols_.back().hidden = c.stealth() > 0;
     }
 
@@ -306,11 +309,11 @@ private:
         std::erase_if(roster_, [this](auto& c) { return c.get() != hero_; });
         scenery_ = std::move(next.scenery);
         patrols_.clear();
+        exit_ = next.exit;
         for (auto& c : next.foes) {
             add_patrol(*c);
             roster_.push_back(std::move(c));
         }
-        exit_ = next.exit;
         hero_->place(next.entry);
         hero_->heal(break_heals);
         say("The " + hero_->name() + " enters level " + std::to_string(level_) + ".");
@@ -501,10 +504,11 @@ private:
             bool sees = detects(p);
             if (sees) { p.alerted = true; p.search = patience; }
             else if (p.search > 0) --p.search;
-            else { if (second && !own_step(*c, false)) patrol(p); continue; }
+            else { if (second && p.direction != 0 && !own_step(*c, false)) patrol(p); continue; }
             int away = distance(*c, *hero_);
             bool reaches = sees && away <= c->range();
             if (reaches && second && c->can_attack()) { strike(*c, *hero_); continue; }
+            if (p.direction == 0) continue;
             if (own_step(*c, sees)) continue;
             if (reaches && c->range() > 1) { if (away < c->range()) step_away(*c); continue; }
             if (!reaches) step_towards(*c, hero_->position());

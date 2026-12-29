@@ -36,7 +36,7 @@ public:
 
 class Rogue final : public Melee {
 public:
-    Rogue() : Melee("Rogue", 'R', 80, Kind::playable, 100) {}
+    explicit Rogue(Kind kind = Kind::playable) : Melee("Rogue", 'R', 80, kind, 100) {}
     int stealth() const override { return 2; }
     int attack() override { energy_ -= 10; return 13; }
     std::string weapon() const override { return "knife"; }

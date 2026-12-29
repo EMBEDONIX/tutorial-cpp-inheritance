@@ -22,7 +22,7 @@ protected:
 
 class Mage final : public Ranged {
 public:
-    Mage() : Ranged("Mage", 'M', 70, Kind::playable, 100) {}
+    explicit Mage(Kind kind = Kind::playable) : Ranged("Mage", 'M', 70, kind, 100) {}
     int attack() override { mana_ -= 15; return 14; }
     std::string weapon() const override { return "fireball from the wand"; }
 };
